@@ -19,6 +19,10 @@ dependencyManagement {
 dependencies {
     // 서비스 레지스트리 본체 (대시보드 UI 포함, spring-boot-starter-web 전이 포함)
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-server'
+    // 헬스 + /actuator/prometheus(내부망 전용) — Alloy가 도커 내부망에서 메트릭을 긁는다(infra-settings observability).
+    // 이 서비스는 호스트 포트를 발행하지 않고 게이트웨이·nginx 라우트도 없어 외부에서 닿지 않는다.
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 tasks.named('test') { useJUnitPlatform() }

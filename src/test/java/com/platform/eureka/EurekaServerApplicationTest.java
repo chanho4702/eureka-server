@@ -25,4 +25,14 @@ class EurekaServerApplicationTest {
                 HttpResponse.BodyHandlers.ofString());
         assertThat(res.statusCode()).isEqualTo(200);
     }
+
+    /** 메트릭은 Alloy가 내부망에서 긁는다 — Prometheus 텍스트에 서비스 태그가 붙어 나와야 한다. */
+    @Test
+    void prometheusMetricsAreExposed() throws Exception {
+        HttpResponse<String> res = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/prometheus")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(res.statusCode()).isEqualTo(200);
+        assertThat(res.body()).contains("jvm_memory_used_bytes").contains("application=\"eureka-server\"");
+    }
 }
